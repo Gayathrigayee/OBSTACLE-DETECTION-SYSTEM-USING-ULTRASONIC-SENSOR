@@ -1,7 +1,3 @@
-## Name: Priyanka R
-## Reg No: 212223060213
-## Slot : 4X4-5
-
 # OBSTACLE-DETECTION-SYSTEM-USING-ULTRASONIC-SENSOR
 
 ## Aim:
@@ -23,9 +19,6 @@ Tinkercad provides a simulation environment where this circuit can be virtually 
 
 
 ## Circuit Diagram:
-
-<img width="599" height="359" alt="image" src="https://github.com/user-attachments/assets/9181bf57-1e50-4b80-ba69-37c3b3e11293" />
-
  
 ## Procedure: //Modify the procedure based on your circuit
 
@@ -60,42 +53,97 @@ Step 7: Save Your Work
 
 
 ## Code:
-```cpp
-#define ultraPin 7
+```
+#include "ArduinoGraphics.h"
+#include "Arduino_LED_Matrix.h"
 
-long duration;
-int distance;
+ArduinoLEDMatrix matrix;
+
+#define TRIG_PIN 9
+#define ECHO_PIN 10
+
+// 3x5 font for digits
+const byte digits[10][5] = {
+  {0b111,0b101,0b101,0b101,0b111}, //0
+  {0b010,0b110,0b010,0b010,0b111}, //1
+  {0b111,0b001,0b111,0b100,0b111}, //2
+  {0b111,0b001,0b111,0b001,0b111}, //3
+  {0b101,0b101,0b111,0b001,0b001}, //4
+  {0b111,0b100,0b111,0b001,0b111}, //5
+  {0b111,0b100,0b111,0b101,0b111}, //6
+  {0b111,0b001,0b010,0b100,0b100}, //7
+  {0b111,0b101,0b111,0b101,0b111}, //8
+  {0b111,0b101,0b111,0b001,0b111}  //9
+};
+
+void drawDigit(int digit, int x, int y)
+{
+  for (int row = 0; row < 5; row++)
+  {
+    for (int col = 0; col < 3; col++)
+    {
+      if (digits[digit][row] & (1 << (2 - col)))
+        matrix.point(x + col, y + row);
+    }
+  }
+}
 
 void setup() {
-  pinMode(ultraPin, OUTPUT);
   Serial.begin(9600);
+
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  matrix.begin();
 }
 
 void loop() {
-  pinMode(ultraPin, OUTPUT);
-  digitalWrite(ultraPin, LOW);
+
+  digitalWrite(TRIG_PIN, LOW);
   delayMicroseconds(2);
-  digitalWrite(ultraPin, HIGH);
+
+  digitalWrite(TRIG_PIN, HIGH);
   delayMicroseconds(10);
-  digitalWrite(ultraPin, LOW);
+  digitalWrite(TRIG_PIN, LOW);
 
-  pinMode(ultraPin, INPUT);
-  duration = pulseIn(ultraPin, HIGH);
+  long duration = pulseIn(ECHO_PIN, HIGH);
+  float distance = duration * 0.0343 / 2.0;
 
-  distance = duration * 0.034 / 2;
+  int d = (int)(distance + 0.5);
+
+  if (d > 99) d = 99;
+  if (d < 0) d = 0;
+
   Serial.print("Distance: ");
-  Serial.print(distance);
+  Serial.print(d);
   Serial.println(" cm");
+
+  int tens = d / 10;
+  int ones = d % 10;
+
+  matrix.beginDraw();
+  matrix.clear();
+  matrix.stroke(0xFFFFFFFF);
+
+  // Left digit
+  drawDigit(tens, 1, 1);
+
+  // Right digit
+  drawDigit(ones, 7, 1);
+
+  matrix.endDraw();
+
+  delay(100);
 }
 ```
 
-
 ## Output:
-<img width="597" height="432" alt="image" src="https://github.com/user-attachments/assets/79c59126-f359-4d40-8e1c-b65ce2005cd0" />
-
-<img width="735" height="249" alt="image" src="https://github.com/user-attachments/assets/bf755829-6a07-43d2-9d9d-b8987e59c8a3" />
-
+ 
+<img width="849" height="578" alt="photo_2026-08-04_14-26-19" src="https://github.com/user-attachments/assets/3545ba33-7756-4bfe-a672-908af04a3542" />
 
 
 ## Result
-Motion was successfully detected using the PIR sensor. The Arduino activated the LED when motion occurred and turned it off when idle, confirming proper sensor operation and code execution.
+
+
+Result:
+The simulation successfully measured the distance between the ultrasonic sensor  HC-SR04 and the object. The real-time distance values were accurately displayed on the serial monitor in centimeters..
